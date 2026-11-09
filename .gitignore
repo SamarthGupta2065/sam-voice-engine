@@ -1,0 +1,12 @@
+﻿.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.wav
+*.mp3
+*.flac
+recordings/
+voice_profiles/
+data/
