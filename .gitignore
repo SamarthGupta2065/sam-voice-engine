@@ -1,12 +1,35 @@
-﻿.venv/
+# Python environment
+.venv/
+venv/
 __pycache__/
 *.py[cod]
+
+# Model files
+models/
+*.pt
+*.pth
+*.onnx
+
+# Personal speaker data
+speaker_profiles*.pkl
+speaker_profiles*.bak*
+*.bak
+
+# Secrets
 .env
 .env.*
 !.env.example
-*.wav
-*.mp3
-*.flac
-recordings/
-voice_profiles/
-data/
+
+# Editor/system files
+.vscode/
+.idea/
+.DS_Store
+
+# Temporary files
+*.log
+.pytest_cache/
+# AI models - download separately
+models/
+
+# Speaker profile backups
+speaker_profiles*.bak*

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAM Voice Identity Engine</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SAM VOICE IDENTITY ENGINE</h1>
+          <p class="subtitle">Real-Time Continuous Biometric Speaker Identification & Transcription</p>
+        </div>
+      </div>
+
+      <!-- Global Status Badges -->
+      <div class="header-status">
+        <div class="status-indicator">
+          <span class="dot" id="server-dot"></span>
+          <span class="label">Server:</span>
+          <span class="value" id="server-status">Connecting...</span>
+        </div>
+        <div class="status-indicator">
+          <span class="dot" id="engine-dot"></span>
+          <span class="label">Engine:</span>
+          <span class="value" id="engine-status">Idle</span>
+        </div>
+        <div class="status-indicator">
+          <span class="dot" id="mic-dot"></span>
+          <span class="label">Microphone:</span>
+          <span class="value" id="mic-status">Off</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="app-nav">
+      <button class="nav-tab active" data-tab="conversation-tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        Live Conversation
+      </button>
+      <button class="nav-tab" data-tab="database-tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/>
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        </svg>
+        Speaker Database (<span id="speaker-count-tab">0</span>)
+      </button>
+      <button class="nav-tab" data-tab="enrollment-tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="8.5" cy="7" r="4"/>
+          <line x1="20" y1="8" x2="20" y2="14"/>
+          <line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+        Enroll Speaker
+      </button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- TAB 1: Live Conversation -->
+      <section id="conversation-tab" class="tab-panel active">
+        <!-- Control Bar -->
+        <div class="panel-card controls-card">
+          <div class="control-actions">
+            <button id="btn-start" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              Start Conversation
+            </button>
+            <button id="btn-stop" class="btn btn-danger" disabled>
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+              Stop Conversation
+            </button>
+            <button id="btn-clear" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              Clear Display
+            </button>
+          </div>
+          <div class="control-options">
+            <label class="toggle-control">
+              <input type="checkbox" id="chk-autoscroll" checked>
+              <span>Auto-scroll</span>
+            </label>
+            <div class="stats-badge">
+              <span>Turns: <strong id="stat-total-turns">0</strong></span>
+              <span class="sep">•</span>
+              <span>Matched: <strong id="stat-matched-turns" class="text-success">0</strong></span>
+              <span class="sep">•</span>
+              <span>Unknown: <strong id="stat-unknown-turns" class="text-warning">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Transcript Window -->
+        <div class="panel-card transcript-card">
+          <div class="card-header">
+            <h3>Live Conversation Transcript</h3>
+            <span class="badge" id="live-indicator">Streaming Inactive</span>
+          </div>
+          <div id="transcript-feed" class="transcript-feed">
+            <div class="empty-placeholder" id="empty-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              </svg>
+              <p>No conversation activity yet.</p>
+              <small>Click <strong>Start Conversation</strong> to open the continuous microphone stream.</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Speaker Database Management -->
+      <section id="database-tab" class="tab-panel">
+        <div class="grid-two-column">
+          <!-- Database Summary & Actions -->
+          <div class="panel-card">
+            <div class="card-header">
+              <h3>Human Database Status</h3>
+            </div>
+            <div class="db-meta-grid">
+              <div class="meta-item">
+                <span class="meta-label">Target File</span>
+                <span class="meta-value" id="db-filename">speaker_profiles_human.pkl</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Enrolled Count</span>
+                <span class="meta-value" id="db-count">0</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">File Size</span>
+                <span class="meta-value" id="db-size">0 bytes</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Last Modified</span>
+                <span class="meta-value" id="db-modified">-</span>
+              </div>
+            </div>
+
+            <div class="card-divider"></div>
+
+            <h4>Backup & Portability (Validated NPZ)</h4>
+            <p class="text-muted">
+              Export and restore profiles using safe NumPy NPZ format. Zero arbitrary pickle deserialization of untrusted uploads.
+            </p>
+            <div class="backup-actions">
+              <button id="btn-export-db" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Export Backup (NPZ)
+              </button>
+              <label class="btn btn-secondary btn-upload">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                Import Backup (NPZ)
+                <input type="file" id="file-import-db" accept=".npz" style="display:none;">
+              </label>
+            </div>
+          </div>
+
+          <!-- Enrolled Speakers List -->
+          <div class="panel-card">
+            <div class="card-header">
+              <h3>Enrolled Human Speakers</h3>
+              <button id="btn-refresh-speakers" class="btn btn-xs btn-secondary">Refresh</button>
+            </div>
+            <div class="speaker-list" id="speaker-list-container">
+              <div class="loading-spinner">Loading profiles...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Enroll New Speaker -->
+      <section id="enrollment-tab" class="tab-panel">
+        <div class="panel-card enrollment-card">
+          <div class="card-header">
+            <h3>Enroll New Speaker Voice Profile</h3>
+          </div>
+          <p class="text-muted">
+            The enrollment protocol captures <strong>3 separate 6-second recordings</strong> to generate a robust 192-dimensional ECAPA-TDNN biometric profile.
+          </p>
+
+          <form id="enrollment-form" class="enrollment-form">
+            <div class="form-group">
+              <label for="enroll-name">Speaker Name / Identifier:</label>
+              <input type="text" id="enroll-name" class="form-control" placeholder="e.g. sam, alice, alex" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="enroll-consent" required>
+                <span>I confirm this speaker consents to their voice biometric profile being created and stored locally.</span>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-start-enroll" class="btn btn-primary btn-lg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                </svg>
+                Start 3-Sample Voice Enrollment
+              </button>
+            </div>
+          </form>
+
+          <!-- Interactive Enrollment Stepper Display -->
+          <div id="enrollment-stepper" class="enrollment-stepper" style="display: none;">
+            <h4>Enrollment Progress</h4>
+            <div class="stepper-stages">
+              <div class="stage-step" id="stage-1">
+                <div class="step-num">1</div>
+                <div class="step-info">
+                  <strong>Sample 1</strong>
+                  <span class="step-state">Waiting</span>
+                </div>
+              </div>
+              <div class="stage-step" id="stage-2">
+                <div class="step-num">2</div>
+                <div class="step-info">
+                  <strong>Sample 2</strong>
+                  <span class="step-state">Waiting</span>
+                </div>
+              </div>
+              <div class="stage-step" id="stage-3">
+                <div class="step-num">3</div>
+                <div class="step-info">
+                  <strong>Sample 3</strong>
+                  <span class="step-state">Waiting</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="enrollment-live-message" id="enrollment-live-msg">
+              <span class="pulsing-mic">🎤</span>
+              <span id="enrollment-status-text">Preparing enrollment...</span>
+            </div>
+          </div>
+
+          <!-- Enrollment Result Alert Box -->
+          <div id="enrollment-result" class="enrollment-result" style="display:none;"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal Dialog for Delete Confirmation & Prompts -->
+    <div id="app-modal" class="modal-backdrop" style="display: none;">
+      <div class="modal-card">
+        <h3 id="modal-title">Confirm Action</h3>
+        <p id="modal-body">Are you sure you want to proceed?</p>
+        <div class="modal-actions">
+          <button id="modal-btn-cancel" class="btn btn-secondary">Cancel</button>
+          <button id="modal-btn-confirm" class="btn btn-danger">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
